@@ -38,8 +38,15 @@
       });
     });
   });
-  var want = new URLSearchParams(location.search).get('course');
-  if (want) { chips.forEach(function (c) { if (c.getAttribute('data-filter') === want) c.click(); }); }
+  function applyBlogFilter() {
+    var want = new URLSearchParams(location.hash.slice(1)).get('course') ||
+      new URLSearchParams(location.search).get('course') || 'all';
+    chips.forEach(function (c) { if (c.getAttribute('data-filter') === want) c.click(); });
+  }
+  if (chips.length) {
+    applyBlogFilter();
+    window.addEventListener('hashchange', applyBlogFilter);
+  }
 
   // потоки практикума: старт 1-го числа каждого месяца в 00:00 МСК, 1 ноября 2026 — поток №3.
   // Первые три недели месяца к оплате на сайте добавляется ещё −5%; бонус сгорает,
@@ -72,7 +79,7 @@
     setAll('[data-stream-tag]', function (el) { el.textContent = 'Поток №' + st.number + ' · старт ' + st.day; });
     setAll('[data-stream-name]', function (el) { el.textContent = 'потока №' + st.number; });
     setAll('[data-stream-date]', function (el) { el.textContent = st.day; });
-    setAll('[data-stream-number]', function (el) { el.textContent = st.number; });
+    setAll('[data-stream-number]', function (el) { el.textContent = ' №' + st.number; });
     // бронь места: личка Алерона с номером потока (tracking.py подставляет общий текст, здесь — точный)
     setAll('[data-book]', function (el) {
       el.href = 'https://t.me/Aleron_df?text=' + encodeURIComponent('Привет! Хочу забронировать место в потоке №' + st.number +
@@ -266,4 +273,36 @@
     };
     poll();
   }
+})();
+
+(function(){
+  var form = document.getElementById('idea-test');
+  if (!form) return;
+  var result = document.getElementById('idea-result');
+  var advice = [
+    ['Оцени стоимость проблемы', 'Попроси клиента показать, как он решал задачу в последний раз. Запиши потраченные часы, стоимость работы и частоту повторений за месяц.'],
+    ['Проверь, кто ищет решение', 'Выпиши три фразы клиента. Посмотри частотность в Вордстате и найди свежие вопросы в профильном чате. Если никто не ищет решение, сравни эту задачу со следующей идеей.'],
+    ['Проверь, зачем менять привычный инструмент', 'Попроси трёх пользователей показать, что они доделывают вручную. Если все трое уже довольны, выбери другую задачу.'],
+    ['Найди канал первых продаж', 'Составь список из десяти потенциальных покупателей. Выбери одно сообщество или один поисковый запрос и предложи разбор конкретной задачи.'],
+    ['Предложи платный пилот', 'Назови одному покупателю цену, срок и результат. Попробуй выполнить услугу вручную. Если человек согласен платить повторно, посчитай затраты и проверь оставшиеся критерии.']
+  ];
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    var values = Array.from(new FormData(form).values());
+    var idx = values.indexOf('0');
+    if (idx < 0) idx = values.indexOf('1');
+    if (idx < 0) idx = 4;
+    document.getElementById('idea-score').textContent = 'Подтверждено ' + values.filter(function(v){return v==='2';}).length + ' из 4';
+    document.getElementById('idea-next').textContent = advice[idx][0];
+    document.getElementById('idea-action').textContent = advice[idx][1];
+    form.hidden = true;
+    result.hidden = false;
+    result.focus({preventScroll:true});
+    document.getElementById('test').scrollIntoView({block:'start'});
+  });
+  result.querySelector('.idea-edit').addEventListener('click', function(){
+    result.hidden = true;
+    form.hidden = false;
+    form.querySelector('input:checked').focus();
+  });
 })();

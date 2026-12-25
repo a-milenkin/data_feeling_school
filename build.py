@@ -11,6 +11,7 @@
 Ассеты:    assets/            (css, js, картинки)
 """
 import hashlib
+import json
 import html
 import re
 import shutil
@@ -248,6 +249,8 @@ def build():
     for f in sorted((SRC / "pages").glob("*.html")):
         meta, body = parse(f.read_text(encoding="utf-8"))
         path = meta.get("path") or ("/" if f.stem == "index" else f"/{f.stem}/")
+        if path == "/pet-project/":
+            meta["head_extra"] = course_jsonld(COURSES["pet-project"], SITE)
         if meta.get("layout") == "none":
             write(path, track(body, path, meta.get("tg_context")))
         elif f.stem == "404":
@@ -256,7 +259,7 @@ def build():
         else:
             write(path, page(meta, body, path))
         if not meta.get("noindex"):
-            urls.append((path, meta.get("lastmod", date.today().isoformat())))
+            urls.append((path, meta.get("lastmod")))
 
     # страницы курсов из src/courses/*.json
     for c in COURSES.values():
@@ -267,7 +270,7 @@ def build():
                 "head_extra": course_jsonld(c, SITE)}
         path = f'/{c["slug"]}/'
         write(path, page(meta, render_course_page(c, rel), path))
-        urls.append((path, date.today().isoformat()))
+        urls.append((path, c.get("lastmod")))
 
     # блог: индекс + статьи
     blog_meta, blog_body = parse((SRC / "blog" / "_index.html").read_text(encoding="utf-8")) \
@@ -277,7 +280,7 @@ def build():
     filters = "\n".join(f'<button class="chip" data-filter="{c["slug"]}">{c["label"]}</button>' for c in used)
     blog_body = blog_body.replace("{{all_posts}}", cards).replace("{{blog_filters}}", filters)
     write("/blog/", page(blog_meta, blog_body, "/blog/"))
-    urls.append(("/blog/", date.today().isoformat()))
+    urls.append(("/blog/", blog_meta.get("lastmod")))
 
     for p in posts:
         c = COURSES.get(p["course"])
@@ -286,7 +289,11 @@ def build():
             box = (f'<div class="course-box"><div><span class="pill {p["course"]}">Курс по теме</span>'
                    f'<h3>{c["card_title"]}</h3><p>{c["short"]}</p></div>'
                    f'<a class="btn primary" href="/{c["slug"]}/">Узнать больше</a></div>')
-        related = [x for x in posts if x["slug"] != p["slug"] and x["course"] == p["course"]][:3]
+        # Связываем соседние материалы внутри одной темы в обе стороны.
+        siblings = [x for x in posts if x["course"] == p["course"]]
+        pos = siblings.index(p)
+        related = [siblings[(pos + offset) % len(siblings)]
+                   for offset in (1, -1, 2)[:min(3, len(siblings) - 1)]]
         more = ""
         if related:
             more = ('<section class="section soft"><div class="container"><h2>Читайте также</h2>'
@@ -299,16 +306,28 @@ def build():
         )
         meta = {"title": p["title"] + " — Data Feeling School", "description": p["description"], "og_type": "article",
                 "tg_context": f'Прочитал статью «{p["title"]}».'}
+        article = {
+            "@context": "https://schema.org", "@type": "BlogPosting",
+            "headline": p["title"], "description": p["description"],
+            "url": SITE + "/blog/" + p["slug"] + "/", "datePublished": p["date"],
+            "author": {"@type": "Person", "name": "Алерон Миленькин", "url": SITE + "/"},
+            "publisher": {"@type": "Organization", "name": "Data Feeling School"}
+        }
+        if p.get("lastmod"):
+            article["dateModified"] = p["lastmod"]
+        if p["cover"].startswith("/"):
+            article["image"] = SITE + p["cover"]
+        meta["head_extra"] = '<script type="application/ld+json">' + json.dumps(article, ensure_ascii=False).replace("<", "\\u003c") + "</script>"
         if p["cover"].startswith("/"):
             meta["image"] = SITE + p["cover"]
         write(f"/blog/{p['slug']}/", page(meta, body, f"/blog/{p['slug']}/"))
-        urls.append((f"/blog/{p['slug']}/", p["date"]))
+        urls.append((f"/blog/{p['slug']}/", p.get("lastmod")))
 
     # статика, ассеты, служебные файлы
     shutil.copytree(ROOT / "assets", DIST / "assets")
     if (SRC / "static").exists():
         shutil.copytree(SRC / "static", DIST, dirs_exist_ok=True)
-    sm = "".join(f"<url><loc>{SITE}{u}</loc><lastmod>{d}</lastmod></url>" for u, d in urls)
+    sm = "".join(f"<url><loc>{SITE}{u}</loc>" + (f"<lastmod>{d}</lastmod>" if d else "") + "</url>" for u, d in urls)
     (DIST / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + sm + "</urlset>",
         encoding="utf-8")

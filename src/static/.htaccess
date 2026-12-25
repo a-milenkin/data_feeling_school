@@ -7,6 +7,13 @@ AddType image/x-icon .ico
 
 # https и без www
 RewriteEngine On
+# Перенаправлять только прямые запросы, не внутренний DirectoryIndex.
+RewriteCond %{THE_REQUEST} \s/+[^?\s]*index\.html[?\s]
+RewriteRule ^((?:[a-z0-9_-]+/)*)index\.html$ https://datafeelingschool.ru/$1 [R=301,L]
+# Не давать DirectorySlash на прокси отправлять посетителей обратно на HTTP.
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^([a-z0-9_-]+(?:/[a-z0-9_-]+)*)$ https://datafeelingschool.ru/$1/ [R=301,L]
+
 RewriteCond %{HTTPS} off [OR]
 RewriteCond %{HTTP_HOST} ^www\. [NC]
 RewriteRule ^ https://datafeelingschool.ru%{REQUEST_URI} [L,R=301]
