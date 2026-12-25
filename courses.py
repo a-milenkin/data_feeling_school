@@ -195,9 +195,9 @@ def render_course_page(c, related_html):
 <section class="section soft" id="mnogo-reels">
   <div class="container grid-2 idea-finish">
     <div>
-      <span class="eyebrow">Личный кейс автора · MnogoReels</span>
+      <span class="eyebrow">Один из пяти сервисов · MnogoReels</span>
       <h2>9 000 кликов из поиска за месяц</h2>
-      <p>За 10 месяцев я довёл MnogoReels до 9 тысяч поисковых кликов в месяц при средней позиции 6,6. Это данные моего проекта из <a href="https://stepik.org/a/263402" rel="noopener">описания курса на Stepik</a>.</p>
+      <p>В <a href="/#projects">моём портфеле пять сервисов</a>. На примере MnogoReels могу показать цифры открыто. За 10 месяцев я довёл его до 9 тысяч поисковых кликов в месяц при средней позиции 6,6. Эти данные есть и в <a href="https://stepik.org/a/263402" rel="noopener">описании курса на Stepik</a>.</p>
       <p>На иллюстрации из блога — другой срез того же проекта. Регистрации учитывают все каналы. Чтобы оценить вклад SEO, я отдельно смотрю клики из поиска и переход от регистрации к оплате.</p>
       <a href="/blog/rezhim-manyaka/">Как я работал над ростом MnogoReels →</a>
     </div>

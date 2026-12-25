@@ -306,3 +306,37 @@
     form.querySelector('input:checked').focus();
   });
 })();
+
+// Оригинальные фрагменты сообщений открываются поверх страницы.
+// Без поддержки dialog ссылка по-прежнему открывает сам файл.
+(function () {
+  var links = document.querySelectorAll('.october-grid a, .b2b-story a, .portfolio-hero figure a, .voices figure a[href^="/assets/"], .proof-grid a');
+  if (!links.length || !window.HTMLDialogElement) return;
+  var box = document.createElement('dialog');
+  if (!box.showModal) return;
+  box.className = 'proof-dialog';
+  box.setAttribute('aria-label', 'Увеличенный снимок');
+  var close = document.createElement('button');
+  close.type = 'button';
+  close.textContent = 'Закрыть ×';
+  box.appendChild(close);
+  document.body.appendChild(box);
+  close.addEventListener('click', function () { box.close(); });
+  box.addEventListener('click', function (e) { if (e.target === box) box.close(); });
+  links.forEach(function (link) {
+    link.addEventListener('click', function (e) {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      box.replaceChildren(close);
+      var images = link.querySelectorAll('img');
+      if (!images.length) images = link.closest('figure').querySelectorAll('img');
+      images.forEach(function (image) {
+        var full = image.cloneNode();
+        full.loading = 'eager';
+        box.appendChild(full);
+      });
+      box.showModal();
+      box.scrollTop = 0;
+    });
+  });
+})();

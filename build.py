@@ -216,7 +216,12 @@ def build():
         return (f'<div class="marquee {kind}" style="--n:{len(files) * reps}"><div class="mq-track">'
                 f'<div class="mq-half">{half}</div><div class="mq-half" aria-hidden="true">{half}</div></div></div>')
 
+    proofs = {name: (SRC / "partials" / (name + ".html")).read_text(encoding="utf-8")
+              for name in ("b2b", "october")}
+
     def render_related(body):
+        for name, fragment in proofs.items():
+            body = body.replace("{{" + name + "}}", fragment)
         body = body.replace("{{course_count}}", str(len(COURSES)))
         body = re.sub(r"\{\{marquee:(\w+)\}\}", lambda m: marquee(m.group(1)), body)
         def repl(m):
