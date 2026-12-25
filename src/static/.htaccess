@@ -7,6 +7,13 @@ AddType image/x-icon .ico
 
 # https и без www
 RewriteEngine On
+# Два старых адреса из Search Console читают один и тот же XML без копий.
+RewriteRule ^(?:Sitemap\.xml/?|sitemap\.xml/)$ sitemap.xml [L]
+
+# Старые ссылки фильтров сохраняют выбранную тему. Ссылки с UTM не меняем.
+RewriteCond %{QUERY_STRING} ^course=([a-z0-9-]+)$
+RewriteRule ^blog/?$ https://datafeelingschool.ru/blog/#course=%1 [R=301,NE,QSD,L]
+
 # Перенаправлять только прямые запросы, не внутренний DirectoryIndex.
 RewriteCond %{THE_REQUEST} \s/+[^?\s]*index\.html[?\s]
 RewriteRule ^((?:[a-z0-9_-]+/)*)index\.html$ https://datafeelingschool.ru/$1 [R=301,L]

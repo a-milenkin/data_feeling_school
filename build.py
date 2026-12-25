@@ -16,8 +16,11 @@ import html
 import re
 import shutil
 import sys
+import xml.etree.ElementTree as ET
 from datetime import date, datetime
+from html.parser import HTMLParser
 from pathlib import Path
+from urllib.robotparser import RobotFileParser
 
 from courses import (catalog, course_cards, course_jsonld, footer_links, load_courses,
                      render_course_page)
@@ -185,6 +188,54 @@ def write(path, content):
     target.write_text(content, encoding="utf-8")
 
 
+class IndexInfo(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.canonical = []
+        self.noindex = False
+
+    def handle_starttag(self, tag, attrs):
+        a = {k: v or "" for k, v in attrs}
+        if tag == "link" and "canonical" in a.get("rel", "").lower().split():
+            self.canonical.append(a.get("href"))
+        if tag == "meta" and a.get("name", "").lower() in ("robots", "googlebot"):
+            self.noindex |= bool({"noindex", "none"} & set(re.split(r"[,\s]+", a.get("content", "").lower())))
+
+
+def write_sitemap(dist, urls):
+    """Сверяем план сборки с готовым HTML, включая страницы без общего шаблона."""
+    robots = RobotFileParser()
+    robots.parse((dist / "robots.txt").read_text(encoding="utf-8").splitlines())
+    if SITE + "/sitemap.xml" not in (robots.site_maps() or []):
+        raise ValueError("В robots.txt нет ссылки на основную карту сайта")
+    expected = set()
+    for file in dist.rglob("*.html"):
+        path = "/" + file.relative_to(dist).as_posix()
+        if file.name == "index.html":
+            path = path[:-len("index.html")]
+        info = IndexInfo()
+        info.feed(file.read_text(encoding="utf-8"))
+        if info.noindex:
+            continue
+        if info.canonical != [SITE + path]:
+            raise ValueError(f"Проверьте canonical для {path}: {info.canonical}")
+        if not robots.can_fetch("Googlebot", SITE + path):
+            raise ValueError(f"robots.txt закрывает от Google страницу {path}")
+        expected.add(path)
+
+    paths = {path for path, _ in urls}
+    if len(paths) != len(urls) or paths != expected:
+        raise ValueError(f"Ошибка sitemap: пропуски {expected-paths}, лишние {paths-expected}, "
+                         f"повторы {len(urls)-len(paths)}")
+    root = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
+    for path, modified in urls:
+        entry = ET.SubElement(root, "url")
+        ET.SubElement(entry, "loc").text = SITE + path
+        if modified:
+            ET.SubElement(entry, "lastmod").text = date.fromisoformat(modified).isoformat()
+    ET.ElementTree(root).write(dist / "sitemap.xml", encoding="utf-8", xml_declaration=True)
+
+
 def build():
     if DIST.exists():
         shutil.rmtree(DIST)
@@ -335,10 +386,7 @@ def build():
     shutil.copytree(ROOT / "assets", DIST / "assets")
     if (SRC / "static").exists():
         shutil.copytree(SRC / "static", DIST, dirs_exist_ok=True)
-    sm = "".join(f"<url><loc>{SITE}{u}</loc>" + (f"<lastmod>{d}</lastmod>" if d else "") + "</url>" for u, d in urls)
-    (DIST / "sitemap.xml").write_text(
-        '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + sm + "</urlset>",
-        encoding="utf-8")
+    write_sitemap(DIST, urls)
     print(f"Готово: {len(urls)} страниц, {len(posts)} статей → {DIST}")
 
 
