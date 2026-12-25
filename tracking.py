@@ -45,4 +45,5 @@ def track(html_text, path, tg_context=None, tg_message=None):
     content = page_key(path)
     html_text = STEPIK_RE.sub(lambda m: f'href="{add_utm(m.group(1), content).replace("&", "&amp;")}"', html_text)
     tg_url = f"https://t.me/{TG_USER}?text={quote(tg_message or tg_text(tg_context))}"
-    return TG_RE.sub(f'href="{tg_url}"', html_text)
+    guide = tg_text("Хочу чек-лист сильной идеи для микро-SaaS со страницы практикума по пет-проектам.")
+    return TG_RE.sub(f'href="{tg_url}"', html_text).replace("{{idea_guide_dm}}", f"https://t.me/{TG_USER}?text={quote(guide)}")

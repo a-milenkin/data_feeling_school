@@ -487,3 +487,19 @@ h1{overflow-wrap:break-word}
   h1,.h1-course{font-size:25px}
   .container{padding-left:14px;padding-right:14px}
 }
+
+.dfs-extra{display:grid;grid-template-columns:1fr 1fr;gap:4vw;align-items:center;margin-top:48px;padding:clamp(20px,3vw,44px);border-radius:26px;background:#eeeaff;scroll-margin-top:94px}
+.dfs-extra>*{min-width:0}
+.dfs-extra h2{font-size:clamp(26px,3vw,38px);line-height:1.12;margin:12px 0 18px}
+.dfs-extra p,.dfs-extra ol{margin:0 0 18px;line-height:1.55}
+.dfs-extra ol{padding-left:22px;list-style:decimal}
+.dfs-extra li{margin:7px 0}
+.dfs-extra small{display:block;color:#55536b;margin-top:12px;line-height:1.45}
+.dfs-extra img{display:block;width:100%;height:auto;border-radius:10px}
+.dfs-extra .btn{white-space:normal;text-align:center;max-width:100%}
+.dfs-pages{display:grid;grid-template-columns:1.8fr 1fr;gap:14px;align-items:center}
+.dfs-pages a:first-child{grid-row:span 2;transform:rotate(-3deg)}
+.dfs-pages img{box-shadow:0 8px 22px #26185124}
+.dfs-portfolio{grid-template-columns:2fr 3fr;background:white}
+.dfs-portfolio a,.dfs-pages a{cursor:zoom-in}
+@media(max-width:850px){.dfs-extra{grid-template-columns:1fr;gap:24px}.dfs-pages{max-width:425px;margin:auto}.dfs-guide .btn{padding:14px;font-size:16px}}
