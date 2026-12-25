@@ -8,7 +8,11 @@ AddType image/x-icon .ico
 # https и без www
 RewriteEngine On
 # Два старых адреса из Search Console читают один и тот же XML без копий.
-RewriteRule ^(?:Sitemap\.xml/?|sitemap\.xml/)$ sitemap.xml [L]
+<Files "sitemap.xml">
+  AcceptPathInfo On
+</Files>
+RewriteCond %{REQUEST_URI} ^/(?:Sitemap\.xml/?|sitemap\.xml/)$
+RewriteRule ^ /sitemap.xml [DPI,L]
 
 # Старые ссылки фильтров сохраняют выбранную тему. Ссылки с UTM не меняем.
 RewriteCond %{QUERY_STRING} ^course=([a-z0-9-]+)$
