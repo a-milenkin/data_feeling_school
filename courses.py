@@ -47,6 +47,7 @@ def is_soon(c):
 
 
 def featured_card(c):
+    label = "Смотреть курс" if c["slug"] == "seo" else "Смотреть интенсив"
     points = "".join(f"<li>{e(x)}</li>" for x in c.get("highlights", []))
     return (
         f'<a class="card featured-card reveal" href="/{c["slug"]}/">'
@@ -54,7 +55,7 @@ def featured_card(c):
         f'<h3>{e(c["card_title"])}</h3><p>{e(c["short"])}</p>'
         f'<ul class="fc-points">{points}</ul></div>'
         f'<div class="fc-side"><img class="fc-cover" src="{c["cover"]}" alt="" loading="lazy" width="160" height="160">'
-        f'<div class="fc-price">{e(c.get("price", ""))}</div><span class="btn primary">Смотреть интенсив →</span></div>'
+        f'<div class="fc-price">{e(c.get("price", ""))}</div><span class="btn primary">{label} →</span></div>'
         f'</a>'
     )
 
@@ -127,6 +128,8 @@ def render_course_page(c, related_html):
     if c.get("hours"):
         h = c["hours"]
         stats.append((f"{h} ч".replace(".", ",") if not isinstance(h, str) else h, "на прохождение"))
+    if c.get("stats"):
+        stats = c["stats"]
     stats_html = "".join(f'<div class="stat reveal"><b>{e(v)}</b><span>{e(t)}</span></div>' for v, t in stats[:4])
 
     colors = ["peach", "mint", "sky", "lemon", "rose", "lav"]
@@ -186,6 +189,22 @@ def render_course_page(c, related_html):
     if c.get("community"):
         community = f'<a class="btn ghost" href="{c["community"]}" rel="noopener">Канал курса в Telegram</a>'
 
+    case = ""
+    if c["slug"] == "seo":
+        case = """
+<section class="section soft" id="mnogo-reels">
+  <div class="container grid-2 idea-finish">
+    <div>
+      <span class="eyebrow">Личный кейс автора · MnogoReels</span>
+      <h2>9 000 кликов из поиска за месяц</h2>
+      <p>За 10 месяцев я довёл MnogoReels до 9 тысяч поисковых кликов в месяц при средней позиции 6,6. Это данные моего проекта из <a href="https://stepik.org/a/263402" rel="noopener">описания курса на Stepik</a>.</p>
+      <p>На иллюстрации из блога — другой срез того же проекта. Регистрации учитывают все каналы. Чтобы оценить вклад SEO, я отдельно смотрю клики из поиска и переход от регистрации к оплате.</p>
+      <a href="/blog/rezhim-manyaka/">Как я работал над ростом MnogoReels →</a>
+    </div>
+    <a href="/assets/img/blog/rezhim-manyaka-seo.jpg"><img src="/assets/img/blog/rezhim-manyaka-seo.jpg" alt="Данные MnogoReels о видимости в Яндексе, регистрациях и конверсии в оплату" loading="lazy"></a>
+  </div>
+  <div class="container"><p class="idea-note">Пока выбираешь, что запускать? Начни с <a href="/proverka-idei/">проверки идеи</a> или посмотри <a href="/pet-project/">практикум по запуску микро-SaaS</a>. SEO можно изучать отдельно.</p></div>
+</section>"""
     return f"""
 <section class="hero">
   <div class="container grid">
@@ -240,6 +259,8 @@ def render_course_page(c, related_html):
 </section>
 
 {f'<section class="section"><div class="container" style="max-width:820px"><div class="section-head"><span class="eyebrow">FAQ</span><h2>Частые вопросы</h2></div>{faq}</div></section>' if faq else ""}
+
+{case}
 
 {related}
 

@@ -217,6 +217,7 @@ def build():
                 f'<div class="mq-half">{half}</div><div class="mq-half" aria-hidden="true">{half}</div></div></div>')
 
     def render_related(body):
+        body = body.replace("{{course_count}}", str(len(COURSES)))
         body = re.sub(r"\{\{marquee:(\w+)\}\}", lambda m: marquee(m.group(1)), body)
         def repl(m):
             course, limit = m.group(1), int(m.group(2) or 3)
@@ -268,6 +269,8 @@ def build():
         rel = "\n".join(post_card(p) for p in [p for p in posts if p["course"] == c["slug"]][:3])
         meta = {"title": f'{c["title"]} — курс Data Feeling School', "description": c["short"],
                 "head_extra": course_jsonld(c, SITE)}
+        if c["slug"] == "seo":
+            meta["image"] = SITE + c["cover"]
         path = f'/{c["slug"]}/'
         write(path, page(meta, render_course_page(c, rel), path))
         urls.append((path, c.get("lastmod")))
