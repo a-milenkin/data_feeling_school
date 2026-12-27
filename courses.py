@@ -49,14 +49,24 @@ def is_soon(c):
 def featured_card(c):
     label = "Смотреть курс" if c["slug"] == "seo" else "Смотреть интенсив"
     points = "".join(f"<li>{e(x)}</li>" for x in c.get("highlights", []))
+    url = f'/{c["slug"]}/'
+    if c.get("price_on_request"):
+        # Два независимых перехода без вложенных ссылок.
+        opening = '<div class="card featured-card reveal">'
+        actions = (f'<a class="btn primary fc-details" href="{url}">{label} →</a>'
+                   '<a class="fc-contact" href="{{pet_price_dm}}" rel="noopener">Узнать стоимость в Telegram ↗</a>')
+        closing = '</div>'
+    else:
+        opening = f'<a class="card featured-card reveal" href="{url}">'
+        actions = f'<div class="fc-price">{e(c["price"])}</div><span class="btn primary">{label} →</span>'
+        closing = '</a>'
     return (
-        f'<a class="card featured-card reveal" href="/{c["slug"]}/">'
+        opening +
         f'<div class="fc-main"><span class="fc-badge">{e(c.get("badge", ""))}</span>'
         f'<h3>{e(c["card_title"])}</h3><p>{e(c["short"])}</p>'
         f'<ul class="fc-points">{points}</ul></div>'
         f'<div class="fc-side"><img class="fc-cover" src="{c["cover"]}" alt="" loading="lazy" width="160" height="160">'
-        f'<div class="fc-price">{e(c.get("price", ""))}</div><span class="btn primary">{label} →</span></div>'
-        f'</a>'
+        f'{actions}</div>{closing}'
     )
 
 

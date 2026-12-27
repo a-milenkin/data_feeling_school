@@ -10,7 +10,7 @@
   "label": "Пет-проекты",
   "stepik_id": 258985,
   "url": "https://stepik.org/course/258985/promo",
-  "price": "48 500 ₽",
+  "price_on_request": true,
   "students": 147,
   "lessons": 48,
   "tests": 31,

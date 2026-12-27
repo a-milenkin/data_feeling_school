@@ -46,4 +46,15 @@ def track(html_text, path, tg_context=None, tg_message=None):
     html_text = STEPIK_RE.sub(lambda m: f'href="{add_utm(m.group(1), content).replace("&", "&amp;")}"', html_text)
     tg_url = f"https://t.me/{TG_USER}?text={quote(tg_message or tg_text(tg_context))}"
     guide = tg_text("Хочу чек-лист сильной идеи для микро-SaaS со страницы практикума по пет-проектам.")
-    return TG_RE.sub(f'href="{tg_url}"', html_text).replace("{{idea_guide_dm}}", f"https://t.me/{TG_USER}?text={quote(guide)}")
+    source = {
+        "/": "с главной страницы",
+        "/courses/": "из каталога курсов",
+        "/pet-project/": "со страницы практикума",
+    }.get(path, "из блога")
+    price = (f"Привет, Алерон! Я {source} на {SITE_NAME}. "
+             "Сколько стоит участие в ближайшем потоке практикума по пет-проектам? Какие есть варианты оплаты?")
+    # Сначала общие ссылки, затем целевые, чтобы не перезаписать их сообщения.
+    result = TG_RE.sub(f'href="{tg_url}"', html_text)
+    for key, message in (("idea_guide_dm", guide), ("pet_price_dm", price)):
+        result = result.replace("{{" + key + "}}", f"https://t.me/{TG_USER}?text={quote(message)}")
+    return result

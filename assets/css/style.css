@@ -114,6 +114,11 @@ p{margin:0 0 1em}
 .fc-cover{width:160px;height:160px;border-radius:28px;object-fit:cover;box-shadow:0 18px 40px rgba(0,0,0,.3);transform:rotate(-4deg)}
 .fc-price{font-size:30px;font-weight:800;letter-spacing:-.02em}
 .featured-card .btn.primary{background:#fff;color:var(--accent-d)}
+.fc-details::after{content:"";position:absolute;inset:0;border-radius:32px}
+.featured-card .btn.fc-details:hover{transform:none;background:var(--soft)}
+.fc-contact{position:relative;color:white;font-size:14px;font-weight:650;text-underline-offset:4px;text-decoration-color:#ffffff85}
+.fc-contact:hover{text-decoration-color:currentColor}
+.fc-details:focus-visible,.fc-contact:focus-visible{outline:3px solid white;outline-offset:4px}
 .cat-title{font-size:clamp(24px,3vw,32px);margin:48px 0 22px}
 .cat-title:first-child{margin-top:0}
 .h1-course{font-size:clamp(32px,4.4vw,52px)}
@@ -206,35 +211,15 @@ details.past .ticks b{color:var(--ink)}
 .price-box{background:#fff;color:var(--ink);border-radius:24px;padding:30px;text-align:center}
 .price-box .btn{width:100%}
 
-/* оплата на сайте (ЮKassa) */
-.split-btn{position:relative;gap:4px 10px;flex-wrap:wrap}
-.stepik-tag{background:rgba(255,255,255,.2);border-radius:999px;padding:3px 9px;font-size:12px;font-weight:700}
-/* подсказка: оплата частями проходит на странице Stepik */
-.split-btn::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 12px);transform:translate(-50%,6px);width:min(300px,80vw);background:var(--ink);color:#fff;font-size:13px;font-weight:500;line-height:1.45;text-align:left;padding:10px 14px;border-radius:12px;box-shadow:0 10px 30px rgba(20,18,31,.3);opacity:0;pointer-events:none;transition:.18s;z-index:5}
-.split-btn:hover::after,.split-btn:focus-visible::after{opacity:1;transform:translate(-50%,0)}
-@media (hover:none){.split-btn::after{display:none}} /* на телефоне подсказка дублируется текстом под ценой */
-.pay-btn{margin-top:10px;padding-left:18px;padding-right:18px;font-size:15px}
-.pay-btn[hidden]{display:none}
-.pay-off{display:inline-block;background:#16a34a;color:#fff;border-radius:999px;padding:2px 9px;font-size:13px;font-weight:800}
-.pay-modal{border:0;border-radius:28px;padding:0;width:min(460px,calc(100% - 32px));max-height:calc(100% - 32px);color:var(--ink);box-shadow:0 30px 80px rgba(20,18,31,.35)}
-.pay-modal::backdrop{background:rgba(20,18,31,.55);backdrop-filter:blur(4px)}
-.pay-form{position:relative;padding:34px 30px 26px;display:grid;gap:14px}
-.pay-form h3{margin:0;font-size:24px;line-height:1.25}
-.pay-form .eyebrow{margin:0}
-.pay-sum{margin:0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.pay-sum b{font-size:30px;letter-spacing:-.02em}
-.pay-sum s{color:var(--muted)}
-.pay-form label{display:grid;gap:6px;font-size:14px;font-weight:600}
-.pay-form input:not([type=checkbox]){font:inherit;font-weight:400;padding:13px 16px;border:1.5px solid var(--line);border-radius:14px;outline:none;background:#fff}
-.pay-form input:focus{border-color:var(--accent)}
-.pay-form .pay-consent{display:flex;gap:10px;align-items:flex-start;font-weight:400;color:var(--muted)}
-.pay-consent input{margin-top:4px;accent-color:var(--accent);flex:none}
-.pay-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
-.pay-error{margin:0;color:#dc2626;font-size:15px;font-weight:600}
-.pay-form .btn{width:100%}
-.pay-form .btn:disabled{opacity:.6;cursor:wait}
-.pay-form .small{margin:0;text-align:center}
-.pay-close{position:absolute;top:14px;right:16px;border:0;background:var(--soft);width:36px;height:36px;border-radius:50%;font-size:22px;line-height:1;cursor:pointer;color:var(--ink)}
+.tg-request::before{content:"";width:19px;height:19px;flex:none;background:currentColor;clip-path:polygon(0 44%,100% 2%,82% 96%,49% 71%,34% 87%,34% 65%,82% 20%,25% 56%)}
+.pet-contact{text-align:left}
+.pet-author{display:flex;align-items:center;gap:12px;margin-bottom:22px;font-size:16px;line-height:1.35}
+.pet-author img{border-radius:50%;width:52px;height:52px}
+.pet-author span,.pet-contact small{display:block;color:var(--muted);font-size:14px}
+.pet-contact h3{font-size:clamp(25px,2.5vw,32px);text-wrap:balance}
+.pet-contact p{font-size:16px;line-height:1.55;color:var(--muted);margin-bottom:22px}
+.pet-contact small{margin:12px 0 0;text-align:center;line-height:1.4}
+.game-close{border:0;background:var(--soft);width:36px;height:36px;border-radius:50%;font-size:22px;line-height:1;cursor:pointer;color:var(--ink)}
 .stream-timer{margin-top:26px;background:var(--soft);border:1px solid var(--line);border-radius:22px;padding:16px 18px;max-width:460px}
 .stream-timer.dark{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);margin-top:22px}
 .st-head{font-size:14px;color:var(--muted);margin-bottom:10px}
@@ -249,7 +234,7 @@ details.past .ticks b{color:var(--ink)}
 .st-clock span{font-size:12px;color:var(--muted)}
 .stream-timer.dark .st-clock span{color:#a8a4c4}
 .stream-note{margin:14px 0 0;font-size:15px;font-weight:600;color:var(--ink)}
-.st-deal{margin:12px 0 0;font-size:14px;font-weight:700;color:#16a34a}
+
 .st-schedule{margin:14px 0 0;color:#e4e1f5;max-width:460px;background:none;border:0;border-radius:0;padding:0}
 .st-schedule summary{font-size:14px;font-weight:600;color:#b9a7ff;padding:6px 0;display:inline-block}
 .st-schedule summary::after{position:static;transform:none;font-size:18px;margin-left:8px;color:#b9a7ff;vertical-align:-1px}
@@ -383,6 +368,8 @@ details p{color:var(--muted);padding-bottom:6px}
   .featured-card{grid-template-columns:1fr;padding:28px 22px;gap:24px}
   .fc-side{flex-direction:row;flex-wrap:wrap;justify-content:flex-start;text-align:left}
   .fc-cover{width:96px;height:96px}
+  .fc-side:has(.fc-contact){flex-direction:column;align-items:center;text-align:center}
+  .fc-contact{padding:4px 0}
   body{font-size:16px}
   .section{padding:56px 0}
   .burger{display:block}
@@ -465,7 +452,6 @@ details p{color:var(--muted);padding-bottom:6px}
 .g2048{border:0;border-radius:26px;padding:22px;max-height:calc(100dvh - 24px);overflow:auto;width:min(420px,calc(100% - 24px));color:var(--ink);box-shadow:0 30px 80px rgba(20,18,31,.35)}
 .g2048::backdrop{background:rgba(20,18,31,.55);backdrop-filter:blur(4px)}
 .g-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:18px}
-.g-head .pay-close{position:static}
 .g-bar{display:flex;gap:14px;align-items:center;margin-bottom:12px;font-size:14px;color:var(--muted)}
 .g-bar b{color:var(--ink)}
 .g-bar .btn{margin-left:auto}
